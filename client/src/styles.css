@@ -1417,25 +1417,25 @@ input {
 .rules-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-bottom: 20px;
+  gap: 11px;
+  margin-bottom: 18px;
 }
 
 .rule-item {
   display: flex;
-  gap: 12px;
-  align-items: flex-start;
+  gap: 11px;
+  align-items: center;
 }
 
 .rule-item h3 {
-  margin: 0 0 4px;
-  font-size: 0.96rem;
+  margin: 0 0 2px;
+  font-size: 0.9rem;
 }
 
 .rule-item p {
   margin: 0;
-  font-size: 0.86rem;
-  line-height: 1.55;
+  font-size: 0.84rem;
+  line-height: 1.4;
   color: var(--text-muted);
 }
 
