@@ -1079,12 +1079,13 @@ input {
   justify-content: center;
   gap: 5px;
   width: 100%;
-  padding: 7px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.05);
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.24);
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.14s ease;
@@ -1685,20 +1686,19 @@ input {
     min-height: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: 7px;
+    gap: 9px;
     margin: 0;
   }
 
   .pile-column {
     min-height: 0;
-    gap: 4px;
   }
 
   .pile-card {
     flex: 1;
     min-height: 0;
-    padding: 6px 8px 5px;
-    border-radius: 13px;
+    padding: 7px 8px 6px;
+    border-radius: 14px;
     gap: 4px;
   }
 
@@ -1760,8 +1760,9 @@ input {
   }
 
   .dont-touch-btn {
+    margin-top: 2px;
     padding: 4px 6px;
-    font-size: 0.71rem;
+    font-size: 0.7rem;
     border-radius: 8px;
     flex-shrink: 0;
   }

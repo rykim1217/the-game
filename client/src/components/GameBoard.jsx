@@ -356,19 +356,22 @@ export default function GameBoard({
                       </span>
                     )}
                   </div>
-                </div>
 
-                {/* Single clean "건드리지 마" toggle button */}
-                {game.status === 'playing' && (
-                  <button
-                    type="button"
-                    className={`dont-touch-btn ${myDontTouch ? 'active' : ''}`}
-                    onClick={() => onToggleSignal(pile.id, 'dont_touch')}
-                  >
-                    <span>✋</span>
-                    <span>{myDontTouch ? '건드리지 마 해제' : '건드리지 마'}</span>
-                  </button>
-                )}
+                  {/* Single clean "건드리지 마" toggle button inside the pile box */}
+                  {game.status === 'playing' && (
+                    <button
+                      type="button"
+                      className={`dont-touch-btn ${myDontTouch ? 'active' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleSignal(pile.id, 'dont_touch');
+                      }}
+                    >
+                      <span>✋</span>
+                      <span>{myDontTouch ? '건드리지 마 해제' : '건드리지 마'}</span>
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}
