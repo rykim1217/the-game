@@ -538,11 +538,20 @@ export default function GameBoard({
         return (
           <div className="modal-backdrop">
             <div className={`modal-card result-modal ${game.status}`}>
-              <div className="result-emoji">
-                {game.status === 'won' ? '🏆' : game.remainingCards <= 10 ? '🔥' : '💔'}
+              <div className={`rank-crest rank-${game.rankInfo?.tier || 'c'}`}>
+                <span className="rank-label">RANK</span>
+                <strong className="rank-grade">{game.rankInfo?.grade || '-'}</strong>
               </div>
               <h2>{game.rankInfo?.title}</h2>
-              <p className="result-sub">{game.rankInfo?.subtitle}</p>
+              <p className="result-sub">
+                {game.rankInfo?.subtitle}
+                {game.rankInfo?.nextGrade && (
+                  <span className="next-rank-hint">
+                    다음 등급 <strong>{game.rankInfo.nextGrade}</strong>까지 딱{' '}
+                    <strong>{game.rankInfo.cardsToNext}장</strong>!
+                  </span>
+                )}
+              </p>
 
               {/* Absolute Achievement Progress */}
               <div className="result-progress-card">
@@ -614,30 +623,6 @@ export default function GameBoard({
                           <span>총 {r.netJump > 0 ? `+${r.netJump}` : r.netJump}칸 ({r.playedCount}장)</span>
                           <span>최대 한 방 +{r.maxJump}</span>
                           <span>⚡ 역행 {r.backwardsCount}회</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {game.status === 'lost' && (
-                <div className="reveal-hands">
-                  <h4>서로 들고 있던 남은 손패 공개 👀</h4>
-                  <div className="reveal-list">
-                    {game.players.map((p) => (
-                      <div key={p.id} className="reveal-player">
-                        <span className="reveal-name">{p.name}</span>
-                        <div className="reveal-cards">
-                          {p.hand && p.hand.length > 0 ? (
-                            p.hand.map((c) => (
-                              <span key={c} className="mini-reveal-card">
-                                {c}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="muted-note">없음</span>
-                          )}
                         </div>
                       </div>
                     ))}

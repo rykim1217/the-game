@@ -396,29 +396,81 @@ function toggleSignal(game, playerId, playerName, pileId, signalType) {
 function getRankInfo(remainingCards) {
   if (remainingCards === 0) {
     return {
-      grade: 'PERFECT',
-      title: '완벽한 승리!',
-      subtitle: '98장의 카드를 모두 내려놓았어요! 최고의 호흡이에요!',
+      grade: 'SSS',
+      tier: 'sss',
+      title: '전설의 완벽 클리어!',
+      subtitle: '98장 전부 성공! 완벽한 텔레파시예요!',
+      nextGrade: null,
+      cardsToNext: 0,
+    };
+  }
+  if (remainingCards <= 5) {
+    return {
+      grade: 'SS',
+      tier: 'ss',
+      title: '거의 다 깼다!',
+      subtitle: '진짜 코앞이었어요! 마스터급 호흡이에요!',
+      nextGrade: 'SSS',
+      cardsToNext: remainingCards,
     };
   }
   if (remainingCards <= 10) {
     return {
-      grade: 'EXCELLENT',
-      title: '아깝지만 대단해요!',
-      subtitle: '원작 규칙에서도 10장 이하 남기면 아주 훌륭한 성적이에요!',
+      grade: 'S',
+      tier: 's',
+      title: '공식 고수 인정!',
+      subtitle: '원작 기준에서도 10장 이하면 아주 훌륭한 성적이에요!',
+      nextGrade: 'SS',
+      cardsToNext: remainingCards - 5,
     };
   }
-  if (remainingCards <= 20) {
+  if (remainingCards <= 18) {
     return {
-      grade: 'GOOD',
-      title: '꽤 잘 버텼어요!',
-      subtitle: '조금만 더 호흡을 맞추면 금방 깰 수 있어요!',
+      grade: 'A',
+      tier: 'a',
+      title: '환상의 팀워크!',
+      subtitle: '조금만 더 버텼으면 S등급이었어요!',
+      nextGrade: 'S',
+      cardsToNext: remainingCards - 10,
+    };
+  }
+  if (remainingCards <= 28) {
+    return {
+      grade: 'B',
+      tier: 'b',
+      title: '꽤 잘 맞는데요?',
+      subtitle: '호흡이 점점 맞아가고 있어요!',
+      nextGrade: 'A',
+      cardsToNext: remainingCards - 18,
+    };
+  }
+  if (remainingCards <= 40) {
+    return {
+      grade: 'C',
+      tier: 'c',
+      title: '감 잡는 중!',
+      subtitle: '10 차이 역행 트릭을 노리면 확 줄어들어요!',
+      nextGrade: 'B',
+      cardsToNext: remainingCards - 28,
+    };
+  }
+  if (remainingCards <= 55) {
+    return {
+      grade: 'D',
+      tier: 'd',
+      title: '몸 푸는 중이었죠?',
+      subtitle: '아직 워밍업! 다음 판부터 진짜 시작이에요!',
+      nextGrade: 'C',
+      cardsToNext: remainingCards - 40,
     };
   }
   return {
-    grade: 'RETRY',
-    title: '다시 도전해봐요!',
-    subtitle: '10 차이 역행 트릭과 더미 신호를 적극 활용해보세요!',
+    grade: 'F',
+    tier: 'f',
+    title: '카드 운이 억까했네요…',
+    subtitle: '이건 손패 탓! 바로 설욕전 가시죠!',
+    nextGrade: 'D',
+    cardsToNext: remainingCards - 55,
   };
 }
 
