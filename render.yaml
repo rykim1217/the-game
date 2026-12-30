@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: the-game-coop
+    name: rra-game
     runtime: node
     plan: free
     buildCommand: npm install && npm --prefix client install --include=dev && npm run build
