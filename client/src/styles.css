@@ -30,17 +30,24 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html,
+html {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-deep);
+}
+
 body,
 #root {
   margin: 0;
   padding: 0;
-  min-height: 100%;
+  min-height: 100dvh;
   font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont,
     'Segoe UI', sans-serif;
   color: var(--text-main);
-  background: radial-gradient(circle at 50% 15%, var(--bg-felt-1) 0%, var(--bg-felt-2) 55%, var(--bg-deep) 100%);
-  background-attachment: fixed;
+  background-color: var(--bg-deep);
+  background-image: radial-gradient(circle at 50% 15%, var(--bg-felt-1) 0%, var(--bg-felt-2) 55%, var(--bg-deep) 100%);
+  word-break: keep-all;
 }
 
 button,
@@ -49,7 +56,7 @@ input {
 }
 
 .app-root {
-  min-height: 100vh;
+  min-height: 100dvh;
   position: relative;
 }
 
@@ -174,11 +181,11 @@ input {
 
 /* ---------- Landing Screen ---------- */
 .landing-wrap {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 16px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
 }
 
 .landing-hero {
@@ -236,10 +243,11 @@ input {
 }
 
 .hero-subtitle {
-  margin: 8px 0 24px;
+  margin: 8px 0 20px;
   color: var(--text-muted);
-  font-size: 0.96rem;
+  font-size: 0.94rem;
   line-height: 1.5;
+  text-wrap: balance;
 }
 
 .landing-card,
@@ -356,21 +364,27 @@ input {
 }
 
 .landing-tips {
-  margin-top: 18px;
+  margin-top: 14px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
+  text-wrap: balance;
+}
+
+.tip-icon {
+  flex-shrink: 0;
 }
 
 /* ---------- Lobby Screen ---------- */
 .lobby-wrap {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
 }
 
 .lobby-card {
@@ -1549,14 +1563,44 @@ input {
 
 /* ---------- Responsive: Mobile ---------- */
 @media (max-width: 680px) {
-  .game-shell {
-    min-height: 100dvh;
-    padding: 8px 10px max(12px, env(safe-area-inset-bottom));
+  .landing-card {
+    padding: 18px;
+  }
+
+  .deco-card {
+    width: 50px;
+    height: 66px;
+    font-size: 1.15rem;
+  }
+
+  .hero-title {
+    font-size: 2rem;
+  }
+
+  .hero-subtitle {
+    margin: 6px 0 16px;
+    font-size: 0.88rem;
+  }
+
+  .secondary-actions {
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
 
+  .secondary-actions .btn {
+    padding: 10px 8px;
+    font-size: 0.84rem;
+    gap: 5px;
+  }
+
+  .game-shell {
+    min-height: 100dvh;
+    padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
   .game-main {
-    gap: 10px;
+    gap: 7px;
     justify-content: space-between;
   }
 
@@ -1652,7 +1696,7 @@ input {
     width: 100%;
     max-width: 100%;
     aspect-ratio: auto;
-    height: 78px;
+    height: 64px;
     border-radius: 11px;
     box-shadow:
       0 2px 0 #d6d3cb,
@@ -1806,8 +1850,7 @@ input {
     right: 10px;
   }
 
-  .options-grid,
-  .secondary-actions {
+  .options-grid {
     grid-template-columns: 1fr;
   }
 }

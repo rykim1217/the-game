@@ -64,7 +64,7 @@ export default function LandingScreen({
 
         <h1 className="hero-title">THE GAME</h1>
         <p className="hero-subtitle">
-          둘이서, 혹은 다 같이 98장의 카드를 모두 내려놓는 협력 보드게임
+          98장의 카드를 모두 내려놓는 협력 보드게임
         </p>
 
         <div className="landing-card">
@@ -152,8 +152,8 @@ export default function LandingScreen({
         </div>
 
         <div className="landing-tips">
-          <Sparkles size={14} />
-          <span>PC에서도, 휴대폰에서도 링크 하나로 바로 같이 플레이할 수 있어요!</span>
+          <Sparkles size={14} className="tip-icon" />
+          <span>PC·모바일 어디서든 링크 하나로 바로 플레이!</span>
         </div>
       </div>
     </div>
