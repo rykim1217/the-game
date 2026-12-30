@@ -1,0 +1,22 @@
+{
+  "name": "더 게임 (THE GAME)",
+  "short_name": "더 게임",
+  "description": "98장의 카드를 모두 내려놓는 협력 보드게임",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1416",
+  "theme_color": "#0d191b",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
