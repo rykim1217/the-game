@@ -363,6 +363,7 @@ export default function GameBoard({
                       className={`dont-touch-btn ${myDontTouch ? 'active' : ''}`}
                       onClick={(e) => {
                         e.stopPropagation();
+                        e.currentTarget.blur();
                         onToggleSignal(pile.id, 'dont_touch');
                       }}
                     >
