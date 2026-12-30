@@ -1704,7 +1704,7 @@ input {
   .controls-bar {
     padding: 8px 10px;
     border-radius: 13px;
-    flex-direction: column;
+    flex-direction: column-reverse;
     align-items: stretch;
     gap: 7px;
   }

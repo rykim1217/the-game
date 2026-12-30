@@ -376,6 +376,21 @@ export default function GameBoard({
 
         {/* Action Controls & Quick Reactions */}
         <section className="controls-bar">
+          <div className="reaction-bar" aria-label="이모지 소통">
+            {QUICK_REACTIONS.map((r) => (
+              <button
+                key={r.text}
+                type="button"
+                className="reaction-btn"
+                onClick={() => onSendReaction(r.emoji, r.text)}
+                title={r.text}
+              >
+                <span>{r.emoji}</span>
+                <span className="reaction-label">{r.text}</span>
+              </button>
+            ))}
+          </div>
+
           <div className="turn-actions">
             <button
               type="button"
@@ -408,21 +423,6 @@ export default function GameBoard({
               </span>
               {game.canEndTurn && <kbd className="kbd-hint">Enter</kbd>}
             </button>
-          </div>
-
-          <div className="reaction-bar" aria-label="이모지 소통">
-            {QUICK_REACTIONS.map((r) => (
-              <button
-                key={r.text}
-                type="button"
-                className="reaction-btn"
-                onClick={() => onSendReaction(r.emoji, r.text)}
-                title={r.text}
-              >
-                <span>{r.emoji}</span>
-                <span className="reaction-label">{r.text}</span>
-              </button>
-            ))}
           </div>
         </section>
 
