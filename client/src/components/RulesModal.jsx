@@ -88,8 +88,7 @@ export default function RulesModal({ onClose }) {
               <h3>소통 규칙</h3>
               <p>
                 정확한 숫자나 범위는 말하지 말고, 더미 아래{' '}
-                <strong>✋ 건드리지 마 / 👀 여기 쓸게 / ⚡ 10 점프!</strong> 신호로 호흡을
-                맞춰보세요!
+                <strong>✋ 건드리지 마</strong> 표시와 이모지로 호흡을 맞춰보세요!
               </p>
             </div>
           </div>

@@ -16,13 +16,11 @@ import {
   RotateCcw,
   Users,
   Flag,
-  History,
 } from 'lucide-react';
 import {
   FIRE_CARDS,
   canPlayCardOnPile,
   getCardPlayability,
-  SIGNAL_META,
   QUICK_REACTIONS,
 } from '../utils/gameHelpers';
 import { sound } from '../utils/sound';
@@ -48,8 +46,6 @@ export default function GameBoard({
   const [draggingCard, setDraggingCard] = useState(null);
   const [dragOverPile, setDragOverPile] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [showHistoryMobile, setShowHistoryMobile] = useState(false);
-  const [openSignalPile, setOpenSignalPile] = useState(null);
 
   const isMyTurn = game.currentTurnPlayerId === myPlayerId && game.status === 'playing';
   const isHost = room.hostId === myPlayerId;
@@ -94,7 +90,6 @@ export default function GameBoard({
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key === 'Escape') {
         setSelectedCard(null);
-        setOpenSignalPile(null);
       } else if ((e.key === 'z' || e.key === 'Z') && game.canUndo) {
         e.preventDefault();
         onUndo();
@@ -128,7 +123,6 @@ export default function GameBoard({
       return;
     }
     setSelectedCard(card);
-    setOpenSignalPile(null);
   };
 
   const handlePileClick = (pile) => {
@@ -180,14 +174,14 @@ export default function GameBoard({
             <span>방 {room.code}</span>
             {copiedLink ? <Check size={13} /> : <Copy size={13} />}
           </button>
-          {game.mode === 'hard' && <span className="mode-pill hard">어려움 3장</span>}
-          {game.onFire && <span className="mode-pill fire">🔥 불타는 카드</span>}
+          {game.mode === 'hard' && <span className="mode-pill hard">3장</span>}
+          {game.onFire && <span className="mode-pill fire">🔥</span>}
         </div>
 
         <div className="header-center">
           <div className="progress-box">
             <div className="progress-meta">
-              <span>남은 카드 <strong>{game.remainingCards}</strong> / 98</span>
+              <span>남은 <strong>{game.remainingCards}</strong>/98</span>
               <span>덱 <strong>{game.deckCount}</strong>장</span>
             </div>
             <div className="progress-track">
@@ -199,379 +193,311 @@ export default function GameBoard({
         <div className="header-right">
           <button
             type="button"
-            className="icon-btn mobile-only"
-            onClick={() => setShowHistoryMobile((v) => !v)}
-            title="진행 기록"
-          >
-            <History size={18} />
-          </button>
-          <button
-            type="button"
             className="icon-btn"
             onClick={onToggleSound}
             title={soundEnabled ? '효과음 끄기' : '효과음 켜기'}
           >
-            {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+            {soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
           </button>
           <button type="button" className="icon-btn" onClick={onOpenRules} title="규칙">
-            <HelpCircle size={18} />
+            <HelpCircle size={17} />
           </button>
           <button type="button" className="icon-btn" onClick={onLeaveRoom} title="나가기">
-            <LogOut size={18} />
+            <LogOut size={17} />
           </button>
         </div>
       </header>
 
-      {/* Main Layout: Table + Desktop Side History */}
-      <div className="game-layout">
-        <main className="game-main">
-          {/* Players Strip & Turn Status */}
-          <section className="status-strip">
-            <div className="players-row">
-              {game.players.map((p) => (
-                <div
-                  key={p.id}
-                  className={`player-pill ${p.isCurrentTurn ? 'active-turn' : ''} ${
-                    p.id === myPlayerId ? 'is-me' : ''
-                  }`}
-                >
-                  <span className={`status-dot ${p.connected ? 'online' : 'offline'}`} />
-                  <span className="p-name">{p.name}</span>
-                  <span className="p-cards">{p.handCount}장</span>
-                </div>
-              ))}
-            </div>
+      {/* Main Centered Board */}
+      <main className="game-main">
+        {/* Players Strip & Turn Status */}
+        <section className="status-strip">
+          <div className="players-row">
+            {game.players.map((p) => (
+              <div
+                key={p.id}
+                className={`player-pill ${p.isCurrentTurn ? 'active-turn' : ''} ${
+                  p.id === myPlayerId ? 'is-me' : ''
+                }`}
+              >
+                <span className={`status-dot ${p.connected ? 'online' : 'offline'}`} />
+                <span className="p-name">{p.name}</span>
+                <span className="p-cards">{p.handCount}장</span>
+              </div>
+            ))}
+          </div>
 
-            <div className={`turn-banner ${isMyTurn ? 'my-turn' : ''}`}>
-              {game.status === 'playing' ? (
-                isMyTurn ? (
-                  <>
-                    <span className="turn-pulse" />
-                    <span>
-                      <strong>내 차례!</strong> 이번 턴 {game.playedThisTurnCount} /{' '}
-                      {game.requiredPlaysThisTurn}장 제출
-                    </span>
-                  </>
-                ) : (
+          <div className={`turn-banner ${isMyTurn ? 'my-turn' : ''}`}>
+            {game.status === 'playing' ? (
+              isMyTurn ? (
+                <>
+                  <span className="turn-pulse" />
                   <span>
-                    <strong>{currentTurnPlayer?.name}</strong>님이 고민 중...
+                    <strong>내 차례!</strong> {game.playedThisTurnCount}/{game.requiredPlaysThisTurn}장 제출
                   </span>
-                )
-              ) : game.status === 'won' ? (
-                <span>🏆 완벽한 승리!</span>
+                </>
               ) : (
-                <span>게임 종료 · 남은 카드 {game.remainingCards}장</span>
-              )}
-            </div>
-          </section>
-
-          {/* Stuck Mid-Turn Warning Banner */}
-          {game.isStuckMidTurn && isMyTurn && (
-            <div className="stuck-banner">
-              <div>
-                <strong>더 이상 낼 수 있는 카드가 없어요!</strong>
                 <span>
-                  {game.canUndo
-                    ? '방금 낸 카드를 되돌려서 다른 방법을 찾거나, 정말 막혔다면 종료하세요.'
-                    : '최소 장수를 채울 수 없어 게임이 종료돼요.'}
+                  <strong>{currentTurnPlayer?.name}</strong>님 차례...
                 </span>
-              </div>
-              <div className="stuck-actions">
-                {game.canUndo && (
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={onUndo}>
-                    <Undo2 size={15} /> 되돌리기
-                  </button>
-                )}
-                <button type="button" className="btn btn-danger btn-sm" onClick={onGiveUp}>
-                  <Flag size={15} /> 게임 종료
-                </button>
-              </div>
+              )
+            ) : game.status === 'won' ? (
+              <span>🏆 완벽한 승리!</span>
+            ) : (
+              <span>게임 종료 · 남은 {game.remainingCards}장</span>
+            )}
+          </div>
+        </section>
+
+        {/* Stuck Mid-Turn Warning Banner */}
+        {game.isStuckMidTurn && isMyTurn && (
+          <div className="stuck-banner">
+            <div>
+              <strong>더 이상 낼 수 있는 카드가 없어요!</strong>
+              <span>
+                {game.canUndo
+                  ? '방금 낸 카드를 되돌리거나, 정말 막혔다면 종료하세요.'
+                  : '최소 장수를 채울 수 없어 게임이 종료돼요.'}
+              </span>
             </div>
-          )}
+            <div className="stuck-actions">
+              {game.canUndo && (
+                <button type="button" className="btn btn-ghost btn-sm" onClick={onUndo}>
+                  <Undo2 size={15} /> 되돌리기
+                </button>
+              )}
+              <button type="button" className="btn btn-danger btn-sm" onClick={onGiveUp}>
+                <Flag size={15} /> 게임 종료
+              </button>
+            </div>
+          </div>
+        )}
 
-          {/* 4 Foundation Piles */}
-          <section className="piles-grid" aria-label="카드 더미">
-            {game.piles.map((pile, index) => {
-              const hl = pileHighlights[pile.id];
-              const isAsc = pile.direction === 'asc';
-              const isLastTarget =
-                game.lastAction?.type === 'play' && game.lastAction?.pileId === pile.id;
-              const isDragTarget = dragOverPile === pile.id && hl.valid;
-              const mySignal = pile.signals.find((s) => s.playerId === myPlayerId)?.type || null;
+        {/* 4 Foundation Piles */}
+        <section className="piles-grid" aria-label="카드 더미">
+          {game.piles.map((pile, index) => {
+            const hl = pileHighlights[pile.id];
+            const isAsc = pile.direction === 'asc';
+            const isLastTarget =
+              game.lastAction?.type === 'play' && game.lastAction?.pileId === pile.id;
+            const isDragTarget = dragOverPile === pile.id && hl.valid;
+            const dontTouchSignals = pile.signals.filter((s) => s.type === 'dont_touch');
+            const myDontTouch = dontTouchSignals.some((s) => s.playerId === myPlayerId);
 
-              return (
-                <div key={pile.id} className="pile-column">
-                  <div
-                    role="button"
-                    tabIndex={hl.valid ? 0 : -1}
-                    onClick={() => handlePileClick(pile)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') handlePileClick(pile);
-                    }}
-                    onDragOver={(e) => {
-                      if (hl.valid) {
-                        e.preventDefault();
-                        setDragOverPile(pile.id);
-                      }
-                    }}
-                    onDragLeave={() => {
-                      if (dragOverPile === pile.id) setDragOverPile(null);
-                    }}
-                    onDrop={(e) => handleDropOnPile(e, pile)}
-                    className={[
-                      'pile-card',
-                      isAsc ? 'pile-asc' : 'pile-desc',
-                      hl.valid ? 'pile-valid' : '',
-                      hl.isBackwards ? 'pile-backwards' : '',
-                      isDragTarget ? 'pile-drag-over' : '',
-                      pile.isFireActive ? 'pile-fire-alert' : '',
-                      isLastTarget ? 'pile-just-played' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                  >
-                    <div className="pile-header">
-                      <span className="pile-dir-badge">
-                        {isAsc ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
-                        {isAsc ? `오름 ${index + 1}` : `내림 ${index - 1}`}
-                      </span>
-                      <span className="pile-count">{pile.count}장</span>
-                    </div>
-
-                    <div className="pile-number-area">
-                      <span className="pile-corner top-left">{pile.top}</span>
-                      <span className="pile-big-num">
-                        {pile.top}
-                        {pile.isFireCardOnTop && (
-                          <Flame size={22} className="inline-fire-icon" />
-                        )}
-                      </span>
-                      <span className="pile-corner bottom-right">{pile.top}</span>
-                    </div>
-
-                    <div className="pile-footer-hint">
-                      {pile.isFireActive ? (
-                        <span className="fire-must-badge">🔥 꼭 덮어야 해요!</span>
-                      ) : hl.isBackwards ? (
-                        <span className="backwards-badge">
-                          <Zap size={13} /> 10 역행! ({activeCard})
-                        </span>
-                      ) : hl.valid ? (
-                        <span className="valid-diff-badge">
-                          여기에 놓기 ({hl.diff > 0 ? `+${hl.diff}` : hl.diff})
-                        </span>
-                      ) : (
-                        <span className="pile-range-hint">
-                          {isAsc ? '큰 수 · 또는 -10' : '작은 수 · 또는 +10'}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Active signals on this pile */}
-                    {pile.signals.length > 0 && (
-                      <div className="pile-signals-overlay">
-                        {pile.signals.map((sig) => {
-                          const meta = SIGNAL_META[sig.type];
-                          if (!meta) return null;
-                          return (
-                            <span
-                              key={sig.playerId}
-                              className={`signal-tag ${meta.colorClass}`}
-                            >
-                              {meta.emoji} {sig.playerName}: {meta.label}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    )}
+            return (
+              <div key={pile.id} className="pile-column">
+                <div
+                  role="button"
+                  tabIndex={hl.valid ? 0 : -1}
+                  onClick={() => handlePileClick(pile)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') handlePileClick(pile);
+                  }}
+                  onDragOver={(e) => {
+                    if (hl.valid) {
+                      e.preventDefault();
+                      setDragOverPile(pile.id);
+                    }
+                  }}
+                  onDragLeave={() => {
+                    if (dragOverPile === pile.id) setDragOverPile(null);
+                  }}
+                  onDrop={(e) => handleDropOnPile(e, pile)}
+                  className={[
+                    'pile-card',
+                    isAsc ? 'pile-asc' : 'pile-desc',
+                    hl.valid ? 'pile-valid' : '',
+                    hl.isBackwards ? 'pile-backwards' : '',
+                    isDragTarget ? 'pile-drag-over' : '',
+                    pile.isFireActive ? 'pile-fire-alert' : '',
+                    dontTouchSignals.length > 0 && !hl.valid ? 'pile-dont-touch' : '',
+                    isLastTarget ? 'pile-just-played' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <div className="pile-header">
+                    <span className="pile-dir-badge">
+                      {isAsc ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
+                      {isAsc ? `오름 ${index + 1}` : `내림 ${index - 1}`}
+                    </span>
+                    <span className="pile-count">{pile.count}장</span>
                   </div>
 
-                  {/* Quick signal bar under each pile */}
-                  {game.status === 'playing' && (
-                    <div className="pile-signal-controls">
-                      {Object.entries(SIGNAL_META).map(([sigKey, meta]) => (
-                        <button
-                          key={sigKey}
-                          type="button"
-                          className={`sig-mini-btn ${mySignal === sigKey ? 'active' : ''}`}
-                          onClick={() => onToggleSignal(pile.id, sigKey)}
-                          title={`${meta.label} 표시`}
-                        >
-                          <span>{meta.emoji}</span>
-                          <span className="sig-mini-text">{meta.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  <div className="pile-number-area">
+                    <span className="pile-corner top-left">{pile.top}</span>
+                    <span className="pile-big-num">
+                      {pile.top}
+                      {pile.isFireCardOnTop && (
+                        <Flame size={20} className="inline-fire-icon" />
+                      )}
+                    </span>
+                    <span className="pile-corner bottom-right">{pile.top}</span>
+                  </div>
+
+                  <div className="pile-footer-hint">
+                    {pile.isFireActive ? (
+                      <span className="fire-must-badge">🔥 꼭 덮어야 해요!</span>
+                    ) : hl.isBackwards ? (
+                      <span className="backwards-badge">
+                        <Zap size={12} /> 10 역행! ({activeCard})
+                      </span>
+                    ) : hl.valid ? (
+                      <span className="valid-diff-badge">
+                        놓기 ({hl.diff > 0 ? `+${hl.diff}` : hl.diff})
+                      </span>
+                    ) : dontTouchSignals.length > 0 ? (
+                      <span className="signal-inline-badge">
+                        ✋ {dontTouchSignals.map((s) => s.playerName).join(', ')}
+                      </span>
+                    ) : (
+                      <span className="pile-range-hint">
+                        {isAsc ? '큰 수 · -10' : '작은 수 · +10'}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              );
-            })}
-          </section>
 
-          {/* Action Controls & Quick Reactions */}
-          <section className="controls-bar">
-            <div className="turn-actions">
-              <button
-                type="button"
-                className="btn btn-ghost"
-                disabled={!game.canUndo}
-                onClick={onUndo}
-                title="방금 낸 카드 되돌리기 (단축키 Z)"
-              >
-                <Undo2 size={16} />
-                되돌리기
-                <kbd className="kbd-hint">Z</kbd>
-              </button>
+                {/* Single clean "건드리지 마" toggle button */}
+                {game.status === 'playing' && (
+                  <button
+                    type="button"
+                    className={`dont-touch-btn ${myDontTouch ? 'active' : ''}`}
+                    onClick={() => onToggleSignal(pile.id, 'dont_touch')}
+                  >
+                    <span>✋</span>
+                    <span>{myDontTouch ? '건드리지 마 해제' : '건드리지 마'}</span>
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </section>
 
-              <button
-                type="button"
-                className={`btn btn-lg ${game.canEndTurn ? 'btn-success pulse-ready' : 'btn-muted'}`}
-                disabled={!game.canEndTurn}
-                onClick={onEndTurn}
-                title="턴 종료하고 카드 뽑기 (단축키 Enter)"
-              >
-                <CheckCircle2 size={18} />
+        {/* Action Controls & Quick Reactions */}
+        <section className="controls-bar">
+          <div className="turn-actions">
+            <button
+              type="button"
+              className="btn btn-ghost undo-btn"
+              disabled={!game.canUndo}
+              onClick={onUndo}
+              title="방금 낸 카드 되돌리기 (단축키 Z)"
+            >
+              <Undo2 size={16} />
+              <span>되돌리기</span>
+              <kbd className="kbd-hint">Z</kbd>
+            </button>
+
+            <button
+              type="button"
+              className={`btn btn-lg end-turn-btn ${
+                game.canEndTurn ? 'btn-success pulse-ready' : 'btn-muted'
+              }`}
+              disabled={!game.canEndTurn}
+              onClick={onEndTurn}
+              title="턴 종료하고 카드 뽑기 (단축키 Enter)"
+            >
+              <CheckCircle2 size={18} />
+              <span>
                 {isMyTurn
                   ? game.canEndTurn
                     ? '턴 종료 & 카드 뽑기'
                     : game.endTurnReason || '카드를 내주세요'
                   : '상대방 차례'}
-                {game.canEndTurn && <kbd className="kbd-hint">Enter</kbd>}
-              </button>
-            </div>
-
-            <div className="reaction-bar" aria-label="이모지 소통">
-              {QUICK_REACTIONS.map((r) => (
-                <button
-                  key={r.text}
-                  type="button"
-                  className="reaction-btn"
-                  onClick={() => onSendReaction(r.emoji, r.text)}
-                  title={r.text}
-                >
-                  <span>{r.emoji}</span>
-                  <span className="reaction-label">{r.text}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* My Hand */}
-          <section className="hand-section" aria-label="내 손패">
-            <div className="hand-header">
-              <span>
-                내 손패 <strong>{game.myHand.length}장</strong>
-                {isMyTurn && (
-                  <span className="hand-guide">
-                    {selectedCard !== null
-                      ? ` · ${selectedCard}번 카드를 놓을 더미를 눌러주세요`
-                      : ' · 카드를 클릭하거나 더미로 드래그하세요'}
-                  </span>
-                )}
               </span>
-            </div>
-
-            <div className="hand-cards">
-              {game.myHand.map((card) => {
-                const playability = getCardPlayability(card, game.piles);
-                const isSelected = selectedCard === card;
-                const isFire = game.onFire && FIRE_CARDS.has(card);
-                const disabled = !isMyTurn || !playability.canPlay;
-
-                return (
-                  <button
-                    key={card}
-                    type="button"
-                    draggable={isMyTurn && playability.canPlay}
-                    onDragStart={(e) => {
-                      if (!isMyTurn || !playability.canPlay) return;
-                      e.dataTransfer.setData('text/plain', String(card));
-                      setDraggingCard(card);
-                      setSelectedCard(card);
-                    }}
-                    onDragEnd={() => {
-                      setDraggingCard(null);
-                      setDragOverPile(null);
-                    }}
-                    onClick={() => handleCardClick(card)}
-                    disabled={disabled && !isSelected}
-                    className={[
-                      'hand-card',
-                      isSelected ? 'selected' : '',
-                      !isMyTurn ? 'waiting' : '',
-                      isMyTurn && !playability.canPlay ? 'unplayable' : '',
-                      isMyTurn && playability.hasBackwards ? 'has-backwards' : '',
-                      isFire ? 'is-fire-card' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                  >
-                    <span className="hc-corner top">{card}</span>
-                    {isMyTurn && playability.hasBackwards && (
-                      <span className="hc-zap" title="10 역행 가능!">
-                        <Zap size={12} />
-                      </span>
-                    )}
-                    {isFire && (
-                      <span className="hc-fire" title="불타는 카드">
-                        <Flame size={12} />
-                      </span>
-                    )}
-                    <span className="hc-number">{card}</span>
-                    <span className="hc-corner bottom">{card}</span>
-                  </button>
-                );
-              })}
-              {game.myHand.length === 0 && (
-                <div className="empty-hand-msg">손패를 모두 털었어요! 🎉</div>
-              )}
-            </div>
-          </section>
-        </main>
-
-        {/* Side History Panel (Desktop always visible, mobile toggleable) */}
-        <aside className={`history-panel ${showHistoryMobile ? 'mobile-open' : ''}`}>
-          <div className="history-header">
-            <h3>최근 기록</h3>
-            <span className="pill-sm">턴 {game.stats.turnsCount}</span>
+              {game.canEndTurn && <kbd className="kbd-hint">Enter</kbd>}
+            </button>
           </div>
-          <div className="history-stats">
-            <div>
-              <span>낸 카드</span>
-              <strong>{game.stats.totalPlayed}장</strong>
-            </div>
-            <div>
-              <span>⚡ 10 역행</span>
-              <strong>{game.stats.backwardsCount}회</strong>
-            </div>
-          </div>
-          <ul className="history-list">
-            {game.history.length === 0 && (
-              <li className="history-empty">아직 낸 카드가 없어요. 화이팅!</li>
-            )}
-            {game.history.map((item) => (
-              <li key={item.id} className={`history-item ${item.isBackwards ? 'is-backwards' : ''}`}>
-                {item.type === 'play' ? (
-                  <>
-                    <strong>{item.playerName}</strong>님이{' '}
-                    <span className={item.direction === 'asc' ? 'text-asc' : 'text-desc'}>
-                      {item.direction === 'asc'
-                        ? `오름 ${item.pileId + 1}`
-                        : `내림 ${item.pileId - 1}`}
-                    </span>
-                    에 <strong>{item.card}</strong> 제출
-                    {item.isBackwards && <span className="mini-zap">⚡역행!</span>}
-                  </>
-                ) : item.type === 'end_turn' ? (
-                  <span className="history-turn-sep">
-                    {item.playerName}님 턴 종료 ({item.playedCount}장 제출 · {item.drawnCount}장 보충)
-                  </span>
-                ) : null}
-              </li>
+
+          <div className="reaction-bar" aria-label="이모지 소통">
+            {QUICK_REACTIONS.map((r) => (
+              <button
+                key={r.text}
+                type="button"
+                className="reaction-btn"
+                onClick={() => onSendReaction(r.emoji, r.text)}
+                title={r.text}
+              >
+                <span>{r.emoji}</span>
+                <span className="reaction-label">{r.text}</span>
+              </button>
             ))}
-          </ul>
-        </aside>
-      </div>
+          </div>
+        </section>
+
+        {/* My Hand */}
+        <section className="hand-section" aria-label="내 손패">
+          <div className="hand-header">
+            <span>
+              내 손패 <strong>{game.myHand.length}장</strong>
+              {isMyTurn && (
+                <span className="hand-guide">
+                  {selectedCard !== null
+                    ? ` · ${selectedCard}번 놓을 더미 선택`
+                    : ' · 카드 선택 후 더미를 눌러주세요'}
+                </span>
+              )}
+            </span>
+          </div>
+
+          <div className="hand-cards">
+            {game.myHand.map((card) => {
+              const playability = getCardPlayability(card, game.piles);
+              const isSelected = selectedCard === card;
+              const isFire = game.onFire && FIRE_CARDS.has(card);
+              const disabled = !isMyTurn || !playability.canPlay;
+
+              return (
+                <button
+                  key={card}
+                  type="button"
+                  draggable={isMyTurn && playability.canPlay}
+                  onDragStart={(e) => {
+                    if (!isMyTurn || !playability.canPlay) return;
+                    e.dataTransfer.setData('text/plain', String(card));
+                    setDraggingCard(card);
+                    setSelectedCard(card);
+                  }}
+                  onDragEnd={() => {
+                    setDraggingCard(null);
+                    setDragOverPile(null);
+                  }}
+                  onClick={() => handleCardClick(card)}
+                  disabled={disabled && !isSelected}
+                  className={[
+                    'hand-card',
+                    isSelected ? 'selected' : '',
+                    !isMyTurn ? 'waiting' : '',
+                    isMyTurn && !playability.canPlay ? 'unplayable' : '',
+                    isMyTurn && playability.hasBackwards ? 'has-backwards' : '',
+                    isFire ? 'is-fire-card' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <span className="hc-corner top">{card}</span>
+                  {isMyTurn && playability.hasBackwards && (
+                    <span className="hc-zap" title="10 역행 가능!">
+                      <Zap size={11} />
+                    </span>
+                  )}
+                  {isFire && (
+                    <span className="hc-fire" title="불타는 카드">
+                      <Flame size={11} />
+                    </span>
+                  )}
+                  <span className="hc-number">{card}</span>
+                  <span className="hc-corner bottom">{card}</span>
+                </button>
+              );
+            })}
+            {game.myHand.length === 0 && (
+              <div className="empty-hand-msg">손패를 모두 털었어요! 🎉</div>
+            )}
+          </div>
+        </section>
+      </main>
 
       {/* Game End Modal */}
       {game.status !== 'playing' && (

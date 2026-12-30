@@ -29,8 +29,6 @@ export function getCardPlayability(card, piles) {
 
 export const SIGNAL_META = {
   dont_touch: { emoji: '✋', label: '건드리지 마', colorClass: 'signal-danger' },
-  want: { emoji: '👀', label: '여기 쓸게', colorClass: 'signal-info' },
-  jump10: { emoji: '⚡', label: '10 점프!', colorClass: 'signal-gold' },
 };
 
 export const QUICK_REACTIONS = [
