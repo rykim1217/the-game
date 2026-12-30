@@ -1184,6 +1184,8 @@ input {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
+  min-height: 138px;
   gap: 12px;
   padding: 6px 0 4px;
 }
@@ -1825,15 +1827,28 @@ input {
   .hand-cards {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, clamp(60px, 9.6dvh, 84px));
+    min-height: 0;
+    align-items: stretch;
     gap: 6px;
     padding: 0;
   }
 
   .hand-card {
     width: 100%;
-    height: clamp(60px, 9.6dvh, 84px);
+    height: 100%;
     aspect-ratio: auto;
     border-radius: 10px;
+  }
+
+  .empty-hand-msg {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 0.92rem;
   }
 
   .hand-card:hover:not(:disabled) {
