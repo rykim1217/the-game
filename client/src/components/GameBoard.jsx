@@ -538,9 +538,8 @@ export default function GameBoard({
         return (
           <div className="modal-backdrop">
             <div className={`modal-card result-modal ${game.status}`}>
-              <div className={`rank-crest rank-${game.rankInfo?.tier || 'c'}`}>
-                <span className="rank-label">RANK</span>
-                <strong className="rank-grade">{game.rankInfo?.grade || '-'}</strong>
+              <div className={`rank-text rank-${game.rankInfo?.tier || 'c'}`}>
+                {game.rankInfo?.grade || '-'}
               </div>
               <h2>{game.rankInfo?.title}</h2>
               <p className="result-sub">

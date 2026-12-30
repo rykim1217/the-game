@@ -1607,83 +1607,54 @@ input {
   text-align: center;
 }
 
-.rank-crest {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 96px;
-  height: 96px;
-  padding: 0 18px;
-  border-radius: 26px;
-  margin-bottom: 12px;
-  border: 2px solid transparent;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
-}
-
-.rank-label {
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  opacity: 0.85;
-}
-
-.rank-grade {
-  font-size: 2.55rem;
+.rank-text {
+  font-size: 3.4rem;
   font-weight: 900;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
 }
 
-.rank-sss {
-  background: linear-gradient(135deg, #fef08a 0%, #f59e0b 55%, #ea580c 100%);
-  color: #1c1002;
-  border-color: #fef9c3;
-  box-shadow: 0 0 32px rgba(251, 191, 36, 0.55);
+.rank-clear {
+  background: linear-gradient(135deg, #fef08a 0%, #fbbf24 55%, #f97316 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 16px rgba(251, 191, 36, 0.45));
 }
 
 .rank-ss {
-  background: linear-gradient(135deg, #fdba74 0%, #f97316 100%);
-  color: #1c0c02;
-  border-color: #fed7aa;
-  box-shadow: 0 0 26px rgba(249, 115, 22, 0.45);
+  color: #fb923c;
+  text-shadow: 0 4px 18px rgba(249, 115, 22, 0.45);
 }
 
 .rank-s {
-  background: linear-gradient(135deg, #6ee7b7 0%, #10b981 100%);
-  color: #042016;
-  border-color: #a7f3d0;
-  box-shadow: 0 0 24px rgba(16, 185, 129, 0.4);
+  color: #34d399;
+  text-shadow: 0 4px 18px rgba(16, 185, 129, 0.4);
 }
 
 .rank-a {
-  background: linear-gradient(135deg, #7dd3fc 0%, #0284c7 100%);
-  color: #041926;
-  border-color: #bae6fd;
+  color: #38bdf8;
+  text-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
 }
 
 .rank-b {
-  background: linear-gradient(135deg, #c4b5fd 0%, #7c3aed 100%);
-  color: #faf5ff;
-  border-color: #ddd6fe;
+  color: #c084fc;
+  text-shadow: 0 4px 16px rgba(168, 85, 247, 0.35);
 }
 
 .rank-c {
-  background: linear-gradient(135deg, #fcd34d 0%, #b45309 100%);
-  color: #1c1302;
-  border-color: #fde68a;
+  color: #fbbf24;
+  text-shadow: 0 4px 14px rgba(251, 191, 36, 0.3);
 }
 
 .rank-d {
-  background: linear-gradient(135deg, #94a3b8 0%, #475569 100%);
-  color: #f8fafc;
-  border-color: #cbd5e1;
+  color: #cbd5e1;
 }
 
 .rank-f {
-  background: linear-gradient(135deg, #f87171 0%, #b91c1c 100%);
-  color: #fff1f2;
-  border-color: #fecaca;
+  color: #f87171;
+  text-shadow: 0 4px 16px rgba(239, 68, 68, 0.38);
 }
 
 .next-rank-hint {

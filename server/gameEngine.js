@@ -396,8 +396,8 @@ function toggleSignal(game, playerId, playerName, pileId, signalType) {
 function getRankInfo(remainingCards) {
   if (remainingCards === 0) {
     return {
-      grade: 'SSS',
-      tier: 'sss',
+      grade: 'CLEAR',
+      tier: 'clear',
       title: '전설의 완벽 클리어!',
       subtitle: '98장 전부 성공! 완벽한 텔레파시예요!',
       nextGrade: null,
@@ -410,7 +410,7 @@ function getRankInfo(remainingCards) {
       tier: 'ss',
       title: '거의 다 깼다!',
       subtitle: '진짜 코앞이었어요! 마스터급 호흡이에요!',
-      nextGrade: 'SSS',
+      nextGrade: 'CLEAR',
       cardsToNext: remainingCards,
     };
   }
