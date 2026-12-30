@@ -94,6 +94,8 @@ function createGame(roomPlayers, options = {}, customDeck = null) {
     currentTurnIndex: startIndex,
     requiredPlaysThisTurn: deck.length > 0 ? minCardsBase : 1,
     playedThisTurn: [],
+    previousTurnPlays: [],
+    playLog: [],
     activeFirePiles: [],
     signals: { 0: [], 1: [], 2: [], 3: [] },
     status: 'playing',
@@ -174,14 +176,21 @@ function playCard(game, playerId, card, pileId) {
   currentPlayer.hand.splice(cardIndex, 1);
   pile.cards.push(card);
 
+  const jump = check.isBackwards ? -10 : Math.abs(card - prevTop);
   const playRecord = {
     card,
     pileId,
     prevTop,
+    jump,
+    playerId: currentPlayer.id,
+    playerName: currentPlayer.name,
     isBackwards: check.isBackwards,
     isFire: game.onFire && FIRE_CARDS.has(card),
   };
   game.playedThisTurn.push(playRecord);
+  game.playLog.push(playRecord);
+  // Once the new turn player starts playing, clear previous turn's markers
+  game.previousTurnPlays = [];
 
   // Clear signals on this pile because the top card changed
   game.signals[pileId] = [];
@@ -232,6 +241,7 @@ function undoLastPlay(game, playerId) {
   }
 
   const last = game.playedThisTurn.pop();
+  game.playLog.pop();
   const pile = game.piles[last.pileId];
   pile.cards.pop();
   currentPlayer.hand.push(last.card);
@@ -287,6 +297,7 @@ function endTurn(game, playerId) {
   }
 
   const playedCount = game.playedThisTurn.length;
+  game.previousTurnPlays = [...game.playedThisTurn];
   game.playedThisTurn = [];
 
   // Check win
@@ -411,6 +422,67 @@ function getRankInfo(remainingCards) {
   };
 }
 
+function computePlayerReport(game) {
+  const byId = new Map();
+  for (const p of game.players) {
+    byId.set(p.id, {
+      id: p.id,
+      name: p.name,
+      playedCount: 0,
+      netJump: 0,
+      absJump: 0,
+      maxJump: 0,
+      backwardsCount: 0,
+    });
+  }
+
+  for (const entry of game.playLog) {
+    const stat = byId.get(entry.playerId);
+    if (!stat) continue;
+    stat.playedCount += 1;
+    if (entry.isBackwards) {
+      stat.backwardsCount += 1;
+      stat.netJump -= 10;
+    } else {
+      stat.absJump += entry.jump;
+      stat.netJump += entry.jump;
+      if (entry.jump > stat.maxJump) {
+        stat.maxJump = entry.jump;
+      }
+    }
+  }
+
+  const list = Array.from(byId.values()).map((s) => ({
+    ...s,
+    avgJump:
+      s.playedCount > 0 ? Math.round((s.netJump / s.playedCount) * 10) / 10 : 0,
+  }));
+
+  // Assign fun blame / MVP tags for 2+ players who played at least 1 card
+  const active = list.filter((s) => s.playedCount > 0);
+  if (active.length >= 2) {
+    const maxAvg = Math.max(...active.map((s) => s.avgJump));
+    const minAvg = Math.min(...active.map((s) => s.avgJump));
+    for (const s of list) {
+      if (s.playedCount === 0) {
+        s.tag = null;
+      } else if (maxAvg === minAvg) {
+        s.tag = 'tie';
+      } else if (s.avgJump === maxAvg) {
+        s.tag = 'culprit';
+      } else if (s.avgJump === minAvg) {
+        s.tag = 'mvp';
+      } else {
+        s.tag = null;
+      }
+    }
+  }
+
+  // Sort worst (highest avgJump) first so the culprit stands out!
+  list.sort((a, b) => b.avgJump - a.avgJump);
+  return list;
+}
+
 function serializeGameForPlayer(game, viewerId, roomPlayersMeta = []) {
   const currentPlayer = getCurrentPlayer(game);
   const remainingCards = getRemainingCards(game);
@@ -425,6 +497,26 @@ function serializeGameForPlayer(game, viewerId, roomPlayersMeta = []) {
 
   const metaById = new Map(roomPlayersMeta.map((p) => [p.id, p]));
   const revealAllHands = game.status === 'lost' || game.status === 'won';
+
+  const activeRecentPlays =
+    game.playedThisTurn.length > 0 ? game.playedThisTurn : game.previousTurnPlays;
+  const recentByPile = new Map();
+  for (const entry of activeRecentPlays) {
+    const existing = recentByPile.get(entry.pileId);
+    if (existing) {
+      // Keep the earliest prevTop from this turn, update latest card
+      existing.card = entry.card;
+      existing.isBackwards = existing.isBackwards || entry.isBackwards;
+    } else {
+      recentByPile.set(entry.pileId, {
+        playerId: entry.playerId,
+        playerName: entry.playerName,
+        prevTop: entry.prevTop,
+        card: entry.card,
+        isBackwards: entry.isBackwards,
+      });
+    }
+  }
 
   return {
     mode: game.mode,
@@ -459,6 +551,7 @@ function serializeGameForPlayer(game, viewerId, roomPlayersMeta = []) {
         isFireActive: uncoveredFirePiles.includes(pile.id),
         isFireCardOnTop: game.onFire && FIRE_CARDS.has(top),
         signals: game.signals[pile.id] || [],
+        recentPlay: recentByPile.get(pile.id) || null,
       };
     }),
     players: game.players.map((p) => {
@@ -478,6 +571,7 @@ function serializeGameForPlayer(game, viewerId, roomPlayersMeta = []) {
     lastAction: game.lastAction,
     history: game.history.slice(0, 12),
     stats: game.stats,
+    playerReport: revealAllHands ? computePlayerReport(game) : null,
   };
 }
 

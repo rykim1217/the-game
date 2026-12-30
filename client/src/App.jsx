@@ -17,6 +17,7 @@ function readInitialRoomFromUrl() {
 
 export default function App() {
   const socketRef = useRef(null);
+  const lastSeenActionIdRef = useRef(null);
   const [connected, setConnected] = useState(false);
   const [room, setRoom] = useState(null);
   const [myPlayerId, setMyPlayerId] = useState(null);
@@ -85,6 +86,28 @@ export default function App() {
     socket.on('room:state', (nextRoom) => {
       setRoom(nextRoom);
       setError('');
+
+      const act = nextRoom?.game?.lastAction;
+      if (act && act.id && act.id !== lastSeenActionIdRef.current) {
+        lastSeenActionIdRef.current = act.id;
+        if (act.type === 'play') {
+          const pileLabel =
+            act.direction === 'asc'
+              ? `오름 ${act.pileId + 1}`
+              : `내림 ${act.pileId - 1}`;
+          const bubble = {
+            id: `play_${act.id}`,
+            kind: act.isBackwards ? 'backwards' : act.direction,
+            playerName: act.playerName,
+            emoji: act.isBackwards ? '⚡' : act.direction === 'asc' ? '🔺' : '🔻',
+            text: `${pileLabel}  ${act.prevTop} → ${act.card}${act.isBackwards ? ' 역행!' : ''}`,
+          };
+          setReactions((prev) => [...prev.slice(-4), bubble]);
+          setTimeout(() => {
+            setReactions((prev) => prev.filter((r) => r.id !== bubble.id));
+          }, 3000);
+        }
+      }
     });
 
     socket.on('room:reaction', (item) => {
@@ -226,10 +249,10 @@ export default function App() {
         <div className="reconnect-bar">연결이 잠깐 끊어졌어요. 자동으로 다시 연결 중...</div>
       )}
 
-      {/* Floating Reactions */}
+      {/* Floating Reactions & Live Play Alerts */}
       <div className="floating-reactions" aria-live="polite">
         {reactions.map((r) => (
-          <div key={r.id} className="floating-bubble">
+          <div key={r.id} className={`floating-bubble ${r.kind ? `fb-${r.kind}` : ''}`}>
             <span className="fb-emoji">{r.emoji}</span>
             <span className="fb-name">{r.playerName}</span>
             <span className="fb-text">{r.text}</span>

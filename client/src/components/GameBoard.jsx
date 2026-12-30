@@ -220,7 +220,11 @@ export default function GameBoard({
                   p.id === myPlayerId ? 'is-me' : ''
                 }`}
               >
-                <span className={`status-dot ${p.connected ? 'online' : 'offline'}`} />
+                <span
+                  className={`status-dot ${p.connected ? 'online' : 'offline'} ${
+                    p.isCurrentTurn && game.status === 'playing' ? 'turn-active-dot' : ''
+                  }`}
+                />
                 <span className="p-name">{p.name}</span>
                 <span className="p-cards">{p.handCount}장</span>
               </div>
@@ -311,6 +315,9 @@ export default function GameBoard({
                     isDragTarget ? 'pile-drag-over' : '',
                     pile.isFireActive ? 'pile-fire-alert' : '',
                     dontTouchSignals.length > 0 && !hl.valid ? 'pile-dont-touch' : '',
+                    pile.recentPlay && !hl.valid && !pile.isFireActive && dontTouchSignals.length === 0
+                      ? 'pile-recent-play'
+                      : '',
                     isLastTarget ? 'pile-just-played' : '',
                   ]
                     .filter(Boolean)
@@ -321,9 +328,44 @@ export default function GameBoard({
                       {isAsc ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
                       {isAsc ? `오름 ${index + 1}` : `내림 ${index - 1}`}
                     </span>
+                    <span className="pile-header-status">
+                      {pile.isFireActive ? (
+                        <span className="fire-must-badge">🔥 꼭 덮기!</span>
+                      ) : hl.isBackwards ? (
+                        <span className="backwards-badge">
+                          <Zap size={11} /> 10 역행!
+                        </span>
+                      ) : hl.valid ? (
+                        <span className="valid-diff-badge">
+                          놓기 ({hl.diff > 0 ? `+${hl.diff}` : hl.diff})
+                        </span>
+                      ) : dontTouchSignals.length > 0 ? (
+                        <span className="signal-inline-badge">
+                          ✋ {dontTouchSignals.map((s) => s.playerName).join(', ')}
+                        </span>
+                      ) : pile.recentPlay ? (
+                        <span
+                          className={`recent-play-badge ${
+                            pile.recentPlay.isBackwards ? 'is-backwards' : ''
+                          }`}
+                        >
+                          {pile.recentPlay.prevTop}→{pile.recentPlay.card}
+                          {pile.recentPlay.isBackwards ? '⚡' : ''}
+                        </span>
+                      ) : null}
+                    </span>
                   </div>
 
-                  <div className="pile-number-area">
+                  <div
+                    className={`pile-number-area ${isAsc ? 'pile-face-asc' : 'pile-face-desc'} ${
+                      pile.count === 0 ? 'is-start-card' : ''
+                    }`}
+                  >
+                    {pile.count > 0 && (
+                      <span className="pile-bg-watermark" aria-hidden="true">
+                        {pile.startValue}
+                      </span>
+                    )}
                     <span className="pile-corner top-left">{pile.top}</span>
                     <span className="pile-big-num">
                       {pile.top}
@@ -332,28 +374,6 @@ export default function GameBoard({
                       )}
                     </span>
                     <span className="pile-corner bottom-right">{pile.top}</span>
-                  </div>
-
-                  <div className="pile-footer-hint">
-                    {pile.isFireActive ? (
-                      <span className="fire-must-badge">🔥 꼭 덮어야 해요!</span>
-                    ) : hl.isBackwards ? (
-                      <span className="backwards-badge">
-                        <Zap size={12} /> 10 역행! ({activeCard})
-                      </span>
-                    ) : hl.valid ? (
-                      <span className="valid-diff-badge">
-                        놓기 ({hl.diff > 0 ? `+${hl.diff}` : hl.diff})
-                      </span>
-                    ) : dontTouchSignals.length > 0 ? (
-                      <span className="signal-inline-badge">
-                        ✋ {dontTouchSignals.map((s) => s.playerName).join(', ')}
-                      </span>
-                    ) : (
-                      <span className="pile-range-hint">
-                        {isAsc ? '큰 수 · -10' : '작은 수 · +10'}
-                      </span>
-                    )}
                   </div>
 
                   {/* Single clean "건드리지 마" toggle button inside the pile box */}
@@ -422,6 +442,8 @@ export default function GameBoard({
                   ? game.canEndTurn
                     ? '턴 종료 & 카드 뽑기'
                     : game.endTurnReason || '카드를 내주세요'
+                  : currentTurnPlayer
+                  ? `${currentTurnPlayer.name}님 차례`
                   : '상대방 차례'}
               </span>
               {game.canEndTurn && <kbd className="kbd-hint">Enter</kbd>}
@@ -444,7 +466,7 @@ export default function GameBoard({
             </span>
           </div>
 
-          <div className="hand-cards">
+          <div className={`hand-cards ${game.handSize === 6 ? 'hand-cols-3' : ''}`}>
             {game.myHand.map((card) => {
               const playability = getCardPlayability(card, game.piles);
               const isSelected = selectedCard === card;
@@ -503,83 +525,156 @@ export default function GameBoard({
       </main>
 
       {/* Game End Modal */}
-      {game.status !== 'playing' && (
-        <div className="modal-backdrop">
-          <div className={`modal-card result-modal ${game.status}`}>
-            <div className="result-emoji">
-              {game.status === 'won' ? '🏆' : game.remainingCards <= 10 ? '🔥' : '💔'}
-            </div>
-            <h2>{game.rankInfo?.title}</h2>
-            <p className="result-sub">{game.rankInfo?.subtitle}</p>
+      {game.status !== 'playing' && (() => {
+        const clearedCards = 98 - game.remainingCards;
+        const clearedPct = Math.round((clearedCards / 98) * 100);
+        const bestCleared =
+          room.record?.bestRemaining !== null && room.record?.bestRemaining !== undefined
+            ? 98 - room.record.bestRemaining
+            : clearedCards;
+        const isNewBest =
+          room.record?.played > 1 && clearedCards >= bestCleared && clearedCards > 0;
 
-            <div className="result-metrics">
-              <div className="metric-box">
-                <span>남은 카드</span>
-                <strong>{game.remainingCards}장</strong>
+        return (
+          <div className="modal-backdrop">
+            <div className={`modal-card result-modal ${game.status}`}>
+              <div className="result-emoji">
+                {game.status === 'won' ? '🏆' : game.remainingCards <= 10 ? '🔥' : '💔'}
               </div>
-              <div className="metric-box">
-                <span>총 턴 수</span>
-                <strong>{game.stats.turnsCount}턴</strong>
-              </div>
-              <div className="metric-box">
-                <span>⚡ 10 역행</span>
-                <strong>{game.stats.backwardsCount}회</strong>
-              </div>
-            </div>
+              <h2>{game.rankInfo?.title}</h2>
+              <p className="result-sub">{game.rankInfo?.subtitle}</p>
 
-            {game.status === 'lost' && (
-              <div className="reveal-hands">
-                <h4>서로 들고 있던 남은 손패 공개 👀</h4>
-                <div className="reveal-list">
-                  {game.players.map((p) => (
-                    <div key={p.id} className="reveal-player">
-                      <span className="reveal-name">{p.name}</span>
-                      <div className="reveal-cards">
-                        {p.hand && p.hand.length > 0 ? (
-                          p.hand.map((c) => (
-                            <span key={c} className="mini-reveal-card">
-                              {c}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="muted-note">없음</span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+              {/* Absolute Achievement Progress */}
+              <div className="result-progress-card">
+                <div className="result-progress-top">
+                  <span className="result-score-big">
+                    <strong>{clearedCards}</strong> / 98장 성공
+                  </span>
+                  <span className="result-pct-badge">{clearedPct}% 달성</span>
+                </div>
+                <div className="result-progress-track">
+                  <div
+                    className="result-progress-fill"
+                    style={{ width: `${clearedPct}%` }}
+                  />
+                </div>
+                <div className="result-progress-meta">
+                  <span>남은 카드 {game.remainingCards}장</span>
+                  <span>
+                    {isNewBest ? '🎉 최고 기록 갱신! ' : ''}
+                    이 방 최고: <strong>{bestCleared}/98장 ({Math.round((bestCleared / 98) * 100)}%)</strong>
+                  </span>
                 </div>
               </div>
-            )}
 
-            <div className="result-actions">
-              {isHost ? (
-                <>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-lg"
-                    onClick={onRestartGame}
-                  >
-                    <RotateCcw size={17} />
-                    바로 다시 도전하기!
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    onClick={onReturnLobby}
-                  >
-                    <Users size={16} />
-                    대기실로 (설정 변경)
-                  </button>
-                </>
-              ) : (
-                <div className="guest-wait-box">
-                  방장이 다시 시작하기를 기다리고 있어요...
+              <div className="result-metrics">
+                <div className="metric-box">
+                  <span>내려놓은 카드</span>
+                  <strong>{clearedCards}장</strong>
+                </div>
+                <div className="metric-box">
+                  <span>총 턴 수</span>
+                  <strong>{game.stats.turnsCount}턴</strong>
+                </div>
+                <div className="metric-box">
+                  <span>⚡ 10 역행</span>
+                  <strong>{game.stats.backwardsCount}회</strong>
+                </div>
+              </div>
+
+              {/* Blame / Accountability Report */}
+              {game.playerReport && game.playerReport.length > 0 && (
+                <div className="blame-report">
+                  <div className="blame-header">
+                    <h4>👀 책임 공방 리포트</h4>
+                    <span>점프한 숫자 칸 합계 (⚡역행 -10 차감)</span>
+                  </div>
+                  <div className="blame-list">
+                    {game.playerReport.map((r) => (
+                      <div
+                        key={r.id}
+                        className={`blame-row ${r.tag ? `blame-${r.tag}` : ''}`}
+                      >
+                        <div className="blame-top">
+                          <span className="blame-name">{r.name}</span>
+                          {r.tag === 'culprit' && (
+                            <span className="blame-badge culprit">🚨 범인 유력</span>
+                          )}
+                          {r.tag === 'mvp' && (
+                            <span className="blame-badge mvp">😇 알뜰 MVP</span>
+                          )}
+                          {r.tag === 'tie' && (
+                            <span className="blame-badge tie">🤝 공동 책임</span>
+                          )}
+                          <span className="blame-avg">
+                            평균 <strong>{r.avgJump > 0 ? `+${r.avgJump}` : r.avgJump}</strong>칸
+                          </span>
+                        </div>
+                        <div className="blame-sub">
+                          <span>총 {r.netJump > 0 ? `+${r.netJump}` : r.netJump}칸 ({r.playedCount}장)</span>
+                          <span>최대 한 방 +{r.maxJump}</span>
+                          <span>⚡ 역행 {r.backwardsCount}회</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
+
+              {game.status === 'lost' && (
+                <div className="reveal-hands">
+                  <h4>서로 들고 있던 남은 손패 공개 👀</h4>
+                  <div className="reveal-list">
+                    {game.players.map((p) => (
+                      <div key={p.id} className="reveal-player">
+                        <span className="reveal-name">{p.name}</span>
+                        <div className="reveal-cards">
+                          {p.hand && p.hand.length > 0 ? (
+                            p.hand.map((c) => (
+                              <span key={c} className="mini-reveal-card">
+                                {c}
+                              </span>
+                            ))
+                          ) : (
+                            <span className="muted-note">없음</span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="result-actions">
+                {isHost ? (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-lg"
+                      onClick={onRestartGame}
+                    >
+                      <RotateCcw size={17} />
+                      바로 다시 도전하기!
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      onClick={onReturnLobby}
+                    >
+                      <Users size={16} />
+                      대기실로 (설정 변경)
+                    </button>
+                  </>
+                ) : (
+                  <div className="guest-wait-box">
+                    방장이 다시 시작하기를 기다리고 있어요...
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

@@ -124,3 +124,34 @@ test('onFire rule requires next player to cover fire card', () => {
   playCard(game, 'p2', 23, 0);
   assert.equal(canEndTurn(game).ok, true);
 });
+
+test('end-of-game player report computes jump totals and culprit/mvp tags', () => {
+  const players = [
+    { id: 'p1', name: '수민' },
+    { id: 'p2', name: '민준' },
+  ];
+  const deck = [
+    95, 94,
+    // p2 hand: big jumps
+    40, 65, 70, 71, 72, 73, 74,
+    // p1 hand: tiny jumps
+    2, 3, 10, 11, 12, 13, 14,
+  ];
+  const game = createGame(players, { mode: 'normal' }, deck);
+  playCard(game, 'p1', 2, 0); // +1
+  playCard(game, 'p1', 3, 0); // +1
+  endTurn(game, 'p1');
+  playCard(game, 'p2', 40, 0); // +37
+  playCard(game, 'p2', 65, 0); // +25
+  game.status = 'lost';
+
+  const serialized = serializeGameForPlayer(game, 'p1');
+  assert.equal(serialized.playerReport.length, 2);
+  const p2Report = serialized.playerReport.find((r) => r.id === 'p2');
+  const p1Report = serialized.playerReport.find((r) => r.id === 'p1');
+  assert.equal(p2Report.netJump, 62);
+  assert.equal(p2Report.maxJump, 37);
+  assert.equal(p2Report.tag, 'culprit');
+  assert.equal(p1Report.netJump, 2);
+  assert.equal(p1Report.tag, 'mvp');
+});
