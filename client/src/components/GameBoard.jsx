@@ -321,7 +321,6 @@ export default function GameBoard({
                       {isAsc ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
                       {isAsc ? `오름 ${index + 1}` : `내림 ${index - 1}`}
                     </span>
-                    <span className="pile-count">{pile.count}장</span>
                   </div>
 
                   <div className="pile-number-area">
