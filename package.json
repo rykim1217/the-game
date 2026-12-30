@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Online multiplayer board game - The Game (Co-op card game)",
   "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "dev:server": "node --watch server/index.js",
     "dev:client": "npm --prefix client run dev",

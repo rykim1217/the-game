@@ -1550,12 +1550,14 @@ input {
 /* ---------- Responsive: Mobile ---------- */
 @media (max-width: 680px) {
   .game-shell {
-    padding: 8px 10px 14px;
+    min-height: 100dvh;
+    padding: 8px 10px max(12px, env(safe-area-inset-bottom));
     gap: 8px;
   }
 
   .game-main {
-    gap: 8px;
+    gap: 10px;
+    justify-content: space-between;
   }
 
   .game-header {
@@ -1618,10 +1620,11 @@ input {
     gap: 6px;
   }
 
-  /* 4 Foundation Piles: crisp 2x2 phone proportions */
+  /* 4 Foundation Piles: crisp 2x2 phone proportions, centered vertically */
   .piles-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 9px;
+    margin: auto 0;
   }
 
   .pile-column {
@@ -1630,18 +1633,18 @@ input {
 
   .pile-card {
     min-height: 0;
-    padding: 8px 9px 7px;
+    padding: 9px 10px 8px;
     border-radius: 14px;
-    gap: 6px;
+    gap: 7px;
   }
 
   .pile-header {
-    font-size: 0.74rem;
+    font-size: 0.75rem;
   }
 
   .pile-dir-badge {
     padding: 2px 7px;
-    font-size: 0.73rem;
+    font-size: 0.74rem;
   }
 
   .pile-number-area {
@@ -1649,7 +1652,7 @@ input {
     width: 100%;
     max-width: 100%;
     aspect-ratio: auto;
-    height: 68px;
+    height: 78px;
     border-radius: 11px;
     box-shadow:
       0 2px 0 #d6d3cb,
