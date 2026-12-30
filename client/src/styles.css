@@ -1599,7 +1599,7 @@ input {
     height: 100dvh;
     min-height: 0;
     overflow: hidden;
-    padding: max(6px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+    padding: calc(env(safe-area-inset-top) + 12px) 10px max(8px, env(safe-area-inset-bottom));
     gap: 6px;
   }
 
@@ -1614,6 +1614,8 @@ input {
     gap: 7px;
     border-radius: 12px;
     flex-shrink: 0;
+    background: #16282d;
+    backdrop-filter: none;
   }
 
   .brand-mini {
