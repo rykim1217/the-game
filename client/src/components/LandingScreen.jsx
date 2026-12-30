@@ -56,10 +56,6 @@ export default function LandingScreen({
             <span className="deco-arrow">↑</span>
             <span>1</span>
           </div>
-          <div className="deco-card deco-mid">
-            <span className="deco-arrow">⚡</span>
-            <span>47</span>
-          </div>
           <div className="deco-card deco-desc">
             <span className="deco-arrow">↓</span>
             <span>100</span>

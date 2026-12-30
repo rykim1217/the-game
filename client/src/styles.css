@@ -217,20 +217,13 @@ input {
 }
 
 .deco-asc {
-  transform: rotate(-10deg) translateY(4px);
+  transform: rotate(-8deg);
   border-color: var(--asc-color);
   color: #c2410c;
 }
 
-.deco-mid {
-  transform: translateY(-6px);
-  border-color: var(--gold);
-  background: #fffbeb;
-  color: #92400e;
-}
-
 .deco-desc {
-  transform: rotate(10deg) translateY(4px);
+  transform: rotate(8deg);
   border-color: var(--desc-color);
   color: #0369a1;
 }
